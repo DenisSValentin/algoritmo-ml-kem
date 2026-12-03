@@ -1,3 +1,6 @@
+import secrets
+
+import numpy as np
 import pytest
 
 from mlkem import MLKEM, PARAMETER_SETS, InvalidInputError
@@ -51,3 +54,34 @@ def test_input_checks():
         corrupted = bytearray(dk)
         corrupted[-40] ^= 1  # dentro de H(ek)
         kem.decaps(bytes(corrupted), c)
+
+
+def test_public_api_draws_seeds_from_os_csprng_not_numpy(monkeypatch):
+    """keygen y encaps sacan d, z y m de `secrets` (el CSPRNG del sistema), nunca de np.random.
+
+    El código de 2024 usaba np.random.randint (Mersenne Twister, predecible). Si alguien
+    vuelve a meter np.random en la ruta criptográfica, este test falla.
+    """
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("np.random no se puede usar para generar secretos")
+
+    for name in ("randint", "random", "bytes", "default_rng", "seed", "integers"):
+        monkeypatch.setattr(np.random, name, forbidden, raising=False)
+
+    requested = []
+
+    def fake_token_bytes(n):
+        requested.append(n)
+        return bytes([len(requested)]) * n
+
+    monkeypatch.setattr(secrets, "token_bytes", fake_token_bytes)
+
+    kem = MLKEM(PARAMETER_SETS["ML-KEM-768"])
+    ek, dk = kem.keygen()
+    assert requested == [32, 32]
+    assert (ek, dk) == kem.keygen_internal(b"\x01" * 32, b"\x02" * 32)
+
+    K, c = kem.encaps(ek)
+    assert requested == [32, 32, 32]
+    assert (K, c) == kem.encaps_internal(ek, b"\x03" * 32)

@@ -36,6 +36,10 @@ prueba conocidos** (KAT), que es la infraestructura que más se echaba en falta.
 
 Los números de línea se refieren a [`legacy/ml_kem.py`](../legacy/ml_kem.py).
 
+En diciembre de 2026 una revisión externa de seguridad, hecha sobre una copia del repositorio
+anterior a la reescritura, señaló por su cuenta los hallazgos 1, 2 y 3. Ya estaban corregidos y
+cada uno tiene su test de regresión (ver [SECURITY.md](../SECURITY.md)).
+
 ### 1. Índices de la matriz Â del borrador, no de la versión final (crítico)
 
 - **Dónde:** líneas 665 y 760: `np.concatenate((rho, i_byte, j_byte))`.

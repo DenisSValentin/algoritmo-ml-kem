@@ -40,7 +40,7 @@ It contains:
 - **`Memoria_TFG_Denis_Stoyanov.pdf`** — the thesis (Spanish), as it was submitted.
 - **`legacy/`** — the original 2024 code, kept for reference.
 
-> **Educational code.** Python cannot guarantee constant-time execution or wipe secrets from memory. To protect real data, use an audited library (Go `crypto/mlkem`, BoringSSL, OpenSSL 3.5+, liboqs).
+> **Educational code.** Python cannot guarantee constant-time execution or wipe secrets from memory. To protect real data, use an audited library (Go `crypto/mlkem`, BoringSSL, OpenSSL 3.5+, liboqs). Known issues of the 2024 code and how to report a vulnerability: [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -205,7 +205,8 @@ algoritmo-ml-kem/
 │   ├── concepts.md     # The maths, step by step (Spanish)
 │   ├── review.md       # Errata for the 2024 thesis code (Spanish)
 │   └── images/         # Screenshots of the visualizer used in this README
-├── legacy/             # Original 2024 code
+├── legacy/             # Original 2024 code (not supported, see SECURITY.md)
+├── SECURITY.md         # Security policy and known issues of the 2024 code
 └── Memoria_TFG_Denis_Stoyanov.pdf
 ```
 

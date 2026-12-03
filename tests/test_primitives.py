@@ -2,8 +2,10 @@ import numpy as np
 import pytest
 
 from mlkem.encoding import byte_decode, byte_encode, compress, decompress
+from mlkem.kpke import expand_matrix
 from mlkem.params import N, Q
 from mlkem.ring import GAMMAS, ZETAS, inverse_ntt, multiply_ntts, ntt
+from mlkem.sampling import sample_ntt
 
 rng = np.random.default_rng(0)
 
@@ -64,3 +66,14 @@ def test_byte_encode_roundtrip(d):
     data = byte_encode(f, d)
     assert len(data) == 2 * 32 * d
     assert np.array_equal(byte_decode(data, d), f)
+
+
+def test_matrix_uses_final_index_order_rho_j_i():
+    """Â[i, j] = SampleNTT(ρ‖j‖i) (FIPS 203, algoritmos 13 y 14). El código de 2024 usaba ρ‖i‖j,
+    el orden del borrador. Los vectores ACVP de KeyGen lo comprueban de punta a punta; este test
+    fija el orden a mano en las posiciones fuera de la diagonal, que es donde se nota."""
+    rho = bytes(range(32))
+    a_hat = expand_matrix(rho, 3)
+    for i, j in [(0, 1), (1, 0), (0, 2), (2, 1)]:
+        assert np.array_equal(a_hat[i, j], sample_ntt(rho + bytes([j, i])))
+    assert not np.array_equal(a_hat[0, 1], a_hat[1, 0])
