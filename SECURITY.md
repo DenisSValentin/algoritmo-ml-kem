@@ -24,4 +24,8 @@ The code submitted with the thesis in September 2024 (`legacy/ml_kem.py`, and th
 | `Decompress` used floats and Python's `round()` (ties to even: 1664.5 → 1664 instead of 1665) | Part of the ciphertexts differ from the standard | Exact integer arithmetic, ties rounded up: `(q·y + 2^(d−1)) >> d` | `test_rounding_ties_go_up`, exact-rational tests, NIST ACVP Encaps/Decaps vectors |
 | Seeds `d`, `z` and `m` drawn from `np.random` (Mersenne Twister, predictable) | Private keys and shared secrets could be predicted | `secrets.token_bytes(32)`, the operating system's CSPRNG | `test_public_api_draws_seeds_from_os_csprng_not_numpy` |
 
-In December 2026 an external research review of a snapshot taken before the rewrite reported these same three issues independently. The full errata, with the other findings of the 2026 review, is in [docs/review.md](docs/review.md) (Spanish).
+In December 2026 an external research review of a snapshot taken before the rewrite (`0cd1a2aa`) reported these same three issues independently. The full errata, with the other findings of the 2026 review, is in [docs/review.md](docs/review.md) (Spanish).
+
+## Acknowledgements
+
+- **Liheng Ji** ([@jiliheng0123](https://github.com/jiliheng0123)) reported the three issues above privately in December 2026, following coordinated disclosure.
